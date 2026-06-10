@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="pl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#01696f" />
+  <title>Ewidencja pracy</title>
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+      --color-bg:#f7f6f2; --color-surface:#f9f8f5; --color-surface-2:#fbfbf9; --color-surface-offset:#f3f0ec; --color-border:#d4d1ca; --color-divider:#dcd9d5;
+      --color-text:#28251d; --color-text-muted:#66645f; --color-text-faint:#8d8b85; --color-text-inverse:#f9f8f4;
+      --color-primary:#01696f; --color-primary-hover:#0c4e54; --color-success:#437a22; --color-warning:#964219; --color-error:#a12c7b;
+      --radius-sm:0.375rem; --radius-md:0.5rem; --radius-lg:0.75rem; --radius-xl:1rem; --radius-full:9999px;
+      --shadow-sm:0 1px 2px rgba(0,0,0,.06); --shadow-md:0 8px 24px rgba(0,0,0,.08);
+      --transition:180ms cubic-bezier(.16,1,.3,1);
+      --font-body: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    [data-theme="dark"] {
+      --color-bg:#171614; --color-surface:#1c1b19; --color-surface-2:#201f1d; --color-surface-offset:#1d1c1a; --color-border:#393836; --color-divider:#262523;
+      --color-text:#cdccca; --color-text-muted:#a5a39f; --color-text-faint:#7a7874; --color-text-inverse:#2b2a28;
+      --color-primary:#4f98a3; --color-primary-hover:#227f8b; --color-success:#6daa45; --color-warning:#bb653b; --color-error:#d163a7;
+      --shadow-sm:0 1px 2px rgba(0,0,0,.2); --shadow-md:0 12px 32px rgba(0,0,0,.35);
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    html{-webkit-text-size-adjust:none;text-size-adjust:none;scroll-behavior:smooth}
+    body{margin:0;min-height:100dvh;font-family:var(--font-body);font-size:var(--text-base);line-height:1.5;background:var(--color-bg);color:var(--color-text)}
+    button,input,select,textarea{font:inherit;color:inherit}
+    button{cursor:pointer;border:none;background:none}
+    input,select,textarea{width:100%;padding:.9rem 1rem;border:1px solid color-mix(in srgb, var(--color-text) 12%, transparent);background:var(--color-surface-2);border-radius:var(--radius-lg)}
+    input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb, var(--color-primary) 65%, white);outline-offset:2px}
+    .app{max-width:980px;margin:0 auto;padding:env(safe-area-inset-top) var(--space-4) calc(var(--space-8) + env(safe-area-inset-bottom))}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);padding:var(--space-4) 0 var(--space-5)}
+    .brand{display:flex;align-items:center;gap:.8rem}
+    .logo{width:2.4rem;height:2.4rem;border-radius:.8rem;background:linear-gradient(135deg,var(--color-primary),color-mix(in srgb, var(--color-primary) 55%, white));display:grid;place-items:center;color:white;box-shadow:var(--shadow-sm)}
+    h1{font-size:var(--text-xl);line-height:1.1;margin:0}
+    .muted{color:var(--color-text-muted)}
+    .theme-btn,.secondary-btn,.ghost-btn,.danger-btn,.primary-btn{min-height:44px;border-radius:var(--radius-lg);padding:.8rem 1rem;transition:background var(--transition),border-color var(--transition),transform var(--transition)}
+    .theme-btn,.secondary-btn,.ghost-btn,.danger-btn{border:1px solid color-mix(in srgb, var(--color-text) 12%, transparent);background:var(--color-surface)}
+    .primary-btn{background:var(--color-primary);color:var(--color-text-inverse)}
+    .primary-btn:hover{background:var(--color-primary-hover)}
+    .danger-btn{color:var(--color-error)}
+    .grid{display:grid;gap:var(--space-4)}
+    .main-grid{grid-template-columns:1fr;align-items:start}
+    .card{background:var(--color-surface);border:1px solid color-mix(in srgb, var(--color-text) 10%, transparent);border-radius:var(--radius-xl);padding:var(--space-4);box-shadow:var(--shadow-sm)}
+    .card h2{font-size:var(--text-lg);margin:0 0 .3rem}
+    .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-3);margin-bottom:var(--space-4)}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
+    .form-grid .full{grid-column:1/-1}
+    label{display:grid;gap:.45rem;font-size:var(--text-sm)}
+    .segmented{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;padding:.3rem;background:var(--color-surface-offset);border-radius:var(--radius-lg);border:1px solid color-mix(in srgb, var(--color-text) 8%, transparent)}
+    .segmented button{min-height:44px;border-radius:calc(var(--radius-lg) - .2rem);font-size:var(--text-sm)}
+    .segmented button.active{background:var(--color-primary);color:var(--color-text-inverse)}
+    .actions{display:flex;flex-wrap:wrap;gap:.7rem}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
+    .stat{padding:var(--space-4);border-radius:var(--radius-lg);background:var(--color-surface-2);border:1px solid color-mix(in srgb, var(--color-text) 8%, transparent)}
+    .stat .label{font-size:var(--text-xs);color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em}
+    .stat .value{margin-top:.35rem;font-size:var(--text-lg);font-weight:700}
+    .monthbar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+    .monthbar input{max-width:180px}
+    .list{display:grid;gap:var(--space-3)}
+    .entry{padding:var(--space-4);border:1px solid color-mix(in srgb, var(--color-text) 9%, transparent);border-radius:var(--radius-lg);background:var(--color-surface-2)}
+    .entry-top,.entry-bottom{display:flex;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap}
+    .entry-title{font-weight:700}
+    .pill{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .65rem;border-radius:var(--radius-full);font-size:var(--text-xs);background:var(--color-surface-offset);border:1px solid color-mix(in srgb, var(--color-text) 8%, transparent)}
+    .pill.bhp{color:var(--color-warning)} .pill.komplet{color:var(--color-success)}
+    .row-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+    .row-actions button{min-height:40px;padding:.6rem .8rem;border-radius:var(--radius-md);border:1px solid color-mix(in srgb, var(--color-text) 10%, transparent);background:var(--color-surface)}
+    .empty{padding:var(--space-6);text-align:center;color:var(--color-text-muted);background:var(--color-surface-2);border-radius:var(--radius-lg);border:1px dashed color-mix(in srgb, var(--color-text) 18%, transparent)}
+    .note{font-size:var(--text-sm);color:var(--color-text-muted)}
+    .toast{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120%);background:var(--color-text);color:var(--color-text-inverse);padding:.8rem 1rem;border-radius:var(--radius-full);box-shadow:var(--shadow-md);transition:transform var(--transition),opacity var(--transition);opacity:0;z-index:20;max-width:calc(100vw - 2rem);font-size:var(--text-sm)}
+    .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+    .hidden{display:none!important}
+    .footer-actions{position:sticky;bottom:0;padding-top:var(--space-4);background:linear-gradient(to top,var(--color-bg) 70%, transparent)}
+    @media (min-width: 860px){.main-grid{grid-template-columns:390px 1fr}.stats{grid-template-columns:repeat(3,1fr)}}
+    @media (max-width: 680px){.form-grid,.stats{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-direction:column}.app{padding-inline:var(--space-3)}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v4"/><path d="M16 3v4"/><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18"/></svg>
+        </div>
+        <div>
+          <h1>Ewidencja pracy</h1>
+          <div class="muted">iPhone-friendly, lokalny zapis i backup CSV/JSON</div>
+        </div>
+      </div>
+      <button class="theme-btn" type="button" data-theme-toggle aria-label="Przełącz motyw">🌙</button>
+    </header>
+
+    <main class="grid main-grid">
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 id="form-title">Nowy wpis</h2>
+            <div class="muted">Kilka zleceń w jednym dniu jest obsługiwane jako osobne wpisy.</div>
+          </div>
+        </div>
+        <form id="entry-form" class="grid" autocomplete="off">
+          <div class="form-grid">
+            <label>
+              Data
+              <input type="date" id="work-date" required />
+            </label>
+            <label>
+              Miejscowość
+              <input type="text" id="location" list="locations-list" placeholder="Np. Kraków" required />
+            </label>
+            <label>
+              Nr zlecenia
+              <input type="text" id="order-number" maxlength="8" placeholder="max 8 znaków" required />
+            </label>
+            <label>
+              Typ zlecenia
+              <div class="segmented" role="group" aria-label="Typ zlecenia">
+                <button type="button" class="type-btn active" data-type="BHP">BHP · 60 zł</button>
+                <button type="button" class="type-btn" data-type="Komplet">Komplet · 75 zł</button>
+              </div>
+            </label>
+            <label>
+              Start
+              <input type="time" id="start-time" required />
+            </label>
+            <label>
+              Koniec
+              <input type="time" id="end-time" required />
+            </label>
+            <div class="full note" id="calc-preview">Czas realny: 0:00 · Czas płatny: 0:00 · Kwota: 60 zł</div>
+          </div>
+          <div class="footer-actions">
+            <div class="actions">
+              <button class="primary-btn" type="submit">Zapisz wpis</button>
+              <button class="secondary-btn hidden" type="button" id="cancel-edit">Anuluj edycję</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section class="grid">
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Podsumowanie miesiąca</h2>
+              <div class="muted">Suma czasu realnego, płatnego i kwot dla wybranego miesiąca.</div>
+            </div>
+          </div>
+          <div class="monthbar">
+            <input type="month" id="month-filter" />
+            <button class="ghost-btn" type="button" id="current-month">Bieżący miesiąc</button>
+          </div>
+          <div class="stats" style="margin-top:1rem">
+            <div class="stat"><div class="label">Czas realny</div><div class="value" id="sum-real">0:00</div></div>
+            <div class="stat"><div class="label">Czas płatny</div><div class="value" id="sum-paid">0:00</div></div>
+            <div class="stat"><div class="label">Liczba BHP</div><div class="value" id="sum-bhp">0</div></div>
+            <div class="stat"><div class="label">Liczba Komplet</div><div class="value" id="sum-komplet">0</div></div>
+            <div class="stat"><div class="label">Suma kwot</div><div class="value" id="sum-amount">0 zł</div></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Backup danych</h2>
+              <div class="muted">Eksport do pliku lokalnego na telefonie i ponowny import.</div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="secondary-btn" type="button" id="export-json">Eksport JSON</button>
+            <button class="secondary-btn" type="button" id="export-csv">Eksport CSV</button>
+            <label class="secondary-btn" style="display:inline-flex;align-items:center;justify-content:center">
+              Import JSON
+              <input class="hidden" type="file" id="import-json" accept="application/json" />
+            </label>
+          </div>
+          <p class="note" style="margin-top:.8rem">Dane są zapisywane lokalnie w przeglądarce. Dla bezpieczeństwa warto okresowo eksportować plik do aplikacji Pliki na iPhonie.</p>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Wpisy</h2>
+              <div class="muted">Lista tylko dla wybranego miesiąca.</div>
+            </div>
+          </div>
+          <div id="entries" class="list"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <datalist id="locations-list"></datalist>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'ewidencja-pracy-v1';
+    const RATE = { BHP: 60, Komplet: 75 };
+    const state = { entries: [], editId: null, currentType: 'BHP', theme: 'light' };
+
+    const els = {
+      form: document.getElementById('entry-form'),
+      date: document.getElementById('work-date'),
+      location: document.getElementById('location'),
+      orderNumber: document.getElementById('order-number'),
+      start: document.getElementById('start-time'),
+      end: document.getElementById('end-time'),
+      preview: document.getElementById('calc-preview'),
+      month: document.getElementById('month-filter'),
+      entries: document.getElementById('entries'),
+      formTitle: document.getElementById('form-title'),
+      cancelEdit: document.getElementById('cancel-edit'),
+      locationsList: document.getElementById('locations-list'),
+      toast: document.getElementById('toast'),
+      sums: {
+        real: document.getElementById('sum-real'),
+        paid: document.getElementById('sum-paid'),
+        bhp: document.getElementById('sum-bhp'),
+        komplet: document.getElementById('sum-komplet'),
+        amount: document.getElementById('sum-amount')
+      }
+    };
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => els.toast.classList.remove('show'), 2200);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ entries: state.entries }));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state.entries = Array.isArray(parsed.entries) ? parsed.entries : [];
+      } catch (_) {
+        state.entries = [];
+      }
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function monthISO(dateStr) {
+      return dateStr.slice(0, 7);
+    }
+
+    function toMinutes(hhmm) {
+      if (!hhmm) return 0;
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function formatMinutes(total) {
+      const sign = total < 0 ? '-' : '';
+      const abs = Math.abs(total);
+      const h = Math.floor(abs / 60);
+      const m = abs % 60;
+      return `${sign}${h}:${String(m).padStart(2, '0')}`;
+    }
+
+    function calcTimes(start, end) {
+      const startMin = toMinutes(start);
+      const endMin = toMinutes(end);
+      if (endMin < startMin) return { valid: false, real: 0, paid: 0 };
+      const real = endMin - startMin;
+      const overtime = Math.max(real - 480, 0);
+      const paid = Math.min(real, 480) + Math.round(overtime * 1.5);
+      return { valid: true, real, paid };
+    }
+
+    function sanitizeOrder(value) {
+      return value.trim().slice(0, 8);
+    }
+
+    function getSelectedMonthEntries() {
+      return state.entries
+        .filter(entry => monthISO(entry.date) === els.month.value)
+        .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+    }
+
+    function renderLocations() {
+      const locations = [...new Set(state.entries.map(e => e.location).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'pl'));
+      els.locationsList.innerHTML = locations.map(loc => `<option value="${escapeHtml(loc)}"></option>`).join('');
+    }
+
+    function updatePreview() {
+      const type = state.currentType;
+      const { valid, real, paid } = calcTimes(els.start.value, els.end.value);
+      if (!valid) {
+        els.preview.textContent = 'Godzina końca nie może być wcześniejsza niż start.';
+        return;
+      }
+      els.preview.textContent = `Czas realny: ${formatMinutes(real)} · Czas płatny: ${formatMinutes(paid)} · Kwota: ${RATE[type]} zł`;
+    }
+
+    function renderSummary() {
+      const entries = getSelectedMonthEntries();
+      const totalReal = entries.reduce((sum, e) => sum + e.realMinutes, 0);
+      const totalPaid = entries.reduce((sum, e) => sum + e.paidMinutes, 0);
+      const bhp = entries.filter(e => e.type === 'BHP').length;
+      const komplet = entries.filter(e => e.type === 'Komplet').length;
+      const amount = entries.reduce((sum, e) => sum + e.amount, 0);
+      els.sums.real.textContent = formatMinutes(totalReal);
+      els.sums.paid.textContent = formatMinutes(totalPaid);
+      els.sums.bhp.textContent = String(bhp);
+      els.sums.komplet.textContent = String(komplet);
+      els.sums.amount.textContent = `${amount} zł`;
+    }
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function renderEntries() {
+      const entries = getSelectedMonthEntries();
+      if (!entries.length) {
+        els.entries.innerHTML = '<div class="empty">Brak wpisów w wybranym miesiącu.</div>';
+        return;
+      }
+      els.entries.innerHTML = entries.map(entry => `
+        <article class="entry">
+          <div class="entry-top">
+            <div>
+              <div class="entry-title">${escapeHtml(entry.date)} · ${escapeHtml(entry.location)}</div>
+              <div class="muted">Zlecenie: ${escapeHtml(entry.orderNumber)} · ${escapeHtml(entry.start)}–${escapeHtml(entry.end)}</div>
+            </div>
+            <div class="pill ${entry.type === 'BHP' ? 'bhp' : 'komplet'}">${entry.type} · ${entry.amount} zł</div>
+          </div>
+          <div class="entry-bottom" style="margin-top:.8rem">
+            <div class="muted">Czas realny: ${formatMinutes(entry.realMinutes)} · Czas płatny: ${formatMinutes(entry.paidMinutes)}</div>
+            <div class="row-actions">
+              <button type="button" data-edit="${entry.id}">Edytuj</button>
+              <button type="button" data-delete="${entry.id}">Usuń</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderLocations();
+      renderSummary();
+      renderEntries();
+      updatePreview();
+    }
+
+    function resetForm() {
+      state.editId = null;
+      els.form.reset();
+      els.date.value = todayISO();
+      state.currentType = 'BHP';
+      document.querySelectorAll('.type-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.type === 'BHP'));
+      els.cancelEdit.classList.add('hidden');
+      els.formTitle.textContent = 'Nowy wpis';
+      updatePreview();
+    }
+
+    function setType(type) {
+      state.currentType = type;
+      document.querySelectorAll('.type-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.type === type));
+      updatePreview();
+    }
+
+    function fillForm(entry) {
+      state.editId = entry.id;
+      els.formTitle.textContent = 'Edycja wpisu';
+      els.cancelEdit.classList.remove('hidden');
+      els.date.value = entry.date;
+      els.location.value = entry.location;
+      els.orderNumber.value = entry.orderNumber;
+      els.start.value = entry.start;
+      els.end.value = entry.end;
+      setType(entry.type);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function exportBlob(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const payload = JSON.stringify({ exportedAt: new Date().toISOString(), entries: state.entries }, null, 2);
+      exportBlob(`ewidencja-pracy-${els.month.value || 'backup'}.json`, payload, 'application/json');
+      showToast('Wyeksportowano JSON.');
+    }
+
+    function exportCSV() {
+      const rows = [['data','miejscowosc','nr_zlecenia','typ','start','koniec','czas_realny_min','czas_platny_min','kwota_zl']];
+      state.entries.forEach(e => rows.push([e.date, e.location, e.orderNumber, e.type, e.start, e.end, e.realMinutes, e.paidMinutes, e.amount]));
+      const csv = rows.map(row => row.map(v => `"${String(v).replaceAll('"','""')}"`).join(';')).join('\n');
+      exportBlob(`ewidencja-pracy-${els.month.value || 'backup'}.csv`, csv, 'text/csv;charset=utf-8');
+      showToast('Wyeksportowano CSV.');
+    }
+
+    function handleImport(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.entries)) throw new Error('bad');
+          state.entries = parsed.entries;
+          saveState();
+          renderAll();
+          showToast('Zaimportowano dane.');
+        } catch (_) {
+          showToast('Niepoprawny plik JSON.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    document.querySelectorAll('.type-btn').forEach(btn => btn.addEventListener('click', () => setType(btn.dataset.type)));
+    [els.start, els.end].forEach(el => el.addEventListener('input', updatePreview));
+
+    els.form.addEventListener('submit', event => {
+      event.preventDefault();
+      const orderNumber = sanitizeOrder(els.orderNumber.value);
+      const location = els.location.value.trim();
+      const date = els.date.value;
+      const start = els.start.value;
+      const end = els.end.value;
+      const calc = calcTimes(start, end);
+      if (!date || !location || !orderNumber || !start || !end) {
+        showToast('Uzupełnij wszystkie pola.');
+        return;
+      }
+      if (!calc.valid) {
+        showToast('Godzina końca musi być późniejsza od startu.');
+        return;
+      }
+      const entry = {
+        id: state.editId || crypto.randomUUID(),
+        date,
+        location,
+        orderNumber,
+        type: state.currentType,
+        start,
+        end,
+        realMinutes: calc.real,
+        paidMinutes: calc.paid,
+        amount: RATE[state.currentType]
+      };
+      if (state.editId) {
+        state.entries = state.entries.map(item => item.id === state.editId ? entry : item);
+        showToast('Zapisano zmiany.');
+      } else {
+        state.entries.push(entry);
+        showToast('Dodano wpis.');
+      }
+      saveState();
+      renderAll();
+      resetForm();
+    });
+
+    els.entries.addEventListener('click', event => {
+      const editId = event.target.dataset.edit;
+      const deleteId = event.target.dataset.delete;
+      if (editId) {
+        const entry = state.entries.find(item => item.id === editId);
+        if (entry) fillForm(entry);
+      }
+      if (deleteId) {
+        state.entries = state.entries.filter(item => item.id !== deleteId);
+        saveState();
+        renderAll();
+        if (state.editId === deleteId) resetForm();
+        showToast('Usunięto wpis.');
+      }
+    });
+
+    els.cancelEdit.addEventListener('click', resetForm);
+    els.month.addEventListener('input', renderAll);
+    document.getElementById('current-month').addEventListener('click', () => { els.month.value = todayISO().slice(0,7); renderAll(); });
+    document.getElementById('export-json').addEventListener('click', exportJSON);
+    document.getElementById('export-csv').addEventListener('click', exportCSV);
+    document.getElementById('import-json').addEventListener('change', e => handleImport(e.target.files[0]));
+
+    const themeBtn = document.querySelector('[data-theme-toggle]');
+    (function initTheme(){
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      state.theme = dark ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      themeBtn.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    })();
+    themeBtn.addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      themeBtn.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    });
+
+    loadState();
+    els.date.value = todayISO();
+    els.month.value = todayISO().slice(0,7);
+    renderAll();
+  </script>
+</body>
+</html>
