@@ -34,7 +34,7 @@
     button{cursor:pointer;border:none;background:none}
     input,select,textarea{width:100%;padding:.9rem 1rem;border:1px solid color-mix(in srgb, var(--color-text) 12%, transparent);background:var(--color-surface-2);border-radius:var(--radius-lg)}
     input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb, var(--color-primary) 65%, white);outline-offset:2px}
-    .app{max-width:980px;margin:0 auto;padding:env(safe-area-inset-top) var(--space-4) calc(var(--space-8) + env(safe-area-inset-bottom))}
+    .app{max-width:1080px;margin:0 auto;padding:env(safe-area-inset-top) var(--space-4) calc(var(--space-8) + env(safe-area-inset-bottom))}
     .topbar{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);padding:var(--space-4) 0 var(--space-5)}
     .brand{display:flex;align-items:center;gap:.8rem}
     .logo{width:2.4rem;height:2.4rem;border-radius:.8rem;background:linear-gradient(135deg,var(--color-primary),color-mix(in srgb, var(--color-primary) 55%, white));display:grid;place-items:center;color:white;box-shadow:var(--shadow-sm)}
@@ -49,6 +49,7 @@
     .main-grid{grid-template-columns:1fr;align-items:start}
     .card{background:var(--color-surface);border:1px solid color-mix(in srgb, var(--color-text) 10%, transparent);border-radius:var(--radius-xl);padding:var(--space-4);box-shadow:var(--shadow-sm)}
     .card h2{font-size:var(--text-lg);margin:0 0 .3rem}
+    .card h3{font-size:1.05rem;margin:0}
     .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-3);margin-bottom:var(--space-4)}
     .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
     .form-grid .full{grid-column:1/-1}
@@ -64,20 +65,23 @@
     .monthbar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
     .monthbar input{max-width:180px}
     .list{display:grid;gap:var(--space-3)}
-    .entry{padding:var(--space-4);border:1px solid color-mix(in srgb, var(--color-text) 9%, transparent);border-radius:var(--radius-lg);background:var(--color-surface-2)}
-    .entry-top,.entry-bottom{display:flex;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap}
+    .day-card{padding:var(--space-4);border:1px solid color-mix(in srgb, var(--color-text) 9%, transparent);border-radius:var(--radius-xl);background:var(--color-surface-2)}
+    .day-head,.day-foot,.order-row{display:flex;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap}
+    .day-meta{display:grid;gap:.35rem}
+    .orders{display:grid;gap:.7rem;margin-top:1rem}
+    .order-row{padding:.8rem .9rem;border-radius:var(--radius-lg);background:var(--color-surface);border:1px solid color-mix(in srgb, var(--color-text) 8%, transparent)}
     .entry-title{font-weight:700}
     .pill{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .65rem;border-radius:var(--radius-full);font-size:var(--text-xs);background:var(--color-surface-offset);border:1px solid color-mix(in srgb, var(--color-text) 8%, transparent)}
     .pill.bhp{color:var(--color-warning)} .pill.komplet{color:var(--color-success)}
     .row-actions{display:flex;gap:.5rem;flex-wrap:wrap}
-    .row-actions button{min-height:40px;padding:.6rem .8rem;border-radius:var(--radius-md);border:1px solid color-mix(in srgb, var(--color-text) 10%, transparent);background:var(--color-surface)}
+    .row-actions button{min-height:38px;padding:.55rem .8rem;border-radius:var(--radius-md);border:1px solid color-mix(in srgb, var(--color-text) 10%, transparent);background:var(--color-surface)}
     .empty{padding:var(--space-6);text-align:center;color:var(--color-text-muted);background:var(--color-surface-2);border-radius:var(--radius-lg);border:1px dashed color-mix(in srgb, var(--color-text) 18%, transparent)}
     .note{font-size:var(--text-sm);color:var(--color-text-muted)}
     .toast{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120%);background:var(--color-text);color:var(--color-text-inverse);padding:.8rem 1rem;border-radius:var(--radius-full);box-shadow:var(--shadow-md);transition:transform var(--transition),opacity var(--transition);opacity:0;z-index:20;max-width:calc(100vw - 2rem);font-size:var(--text-sm)}
     .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
     .hidden{display:none!important}
-    .footer-actions{position:sticky;bottom:0;padding-top:var(--space-4);background:linear-gradient(to top,var(--color-bg) 70%, transparent)}
-    @media (min-width: 860px){.main-grid{grid-template-columns:390px 1fr}.stats{grid-template-columns:repeat(3,1fr)}}
+    .helper{padding:.85rem 1rem;border-radius:var(--radius-lg);background:var(--color-surface-offset);font-size:var(--text-sm);color:var(--color-text-muted)}
+    @media (min-width: 920px){.main-grid{grid-template-columns:390px 1fr}.stats{grid-template-columns:repeat(3,1fr)}}
     @media (max-width: 680px){.form-grid,.stats{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-direction:column}.app{padding-inline:var(--space-3)}}
   </style>
 </head>
@@ -90,58 +94,77 @@
         </div>
         <div>
           <h1>Ewidencja pracy</h1>
-          <div class="muted">iPhone-friendly, lokalny zapis i backup CSV/JSON</div>
+          <div class="muted">Dzień pracy + wiele zleceń w tym dniu</div>
         </div>
       </div>
       <button class="theme-btn" type="button" data-theme-toggle aria-label="Przełącz motyw">🌙</button>
     </header>
 
     <main class="grid main-grid">
-      <section class="card">
-        <div class="card-head">
-          <div>
-            <h2 id="form-title">Nowy wpis</h2>
-            <div class="muted">Kilka zleceń w jednym dniu jest obsługiwane jako osobne wpisy.</div>
-          </div>
-        </div>
-        <form id="entry-form" class="grid" autocomplete="off">
-          <div class="form-grid">
-            <label>
-              Data
-              <input type="date" id="work-date" required />
-            </label>
-            <label>
-              Miejscowość
-              <input type="text" id="location" list="locations-list" placeholder="Np. Kraków" required />
-            </label>
-            <label>
-              Nr zlecenia
-              <input type="text" id="order-number" maxlength="8" placeholder="max 8 znaków" required />
-            </label>
-            <label>
-              Typ zlecenia
-              <div class="segmented" role="group" aria-label="Typ zlecenia">
-                <button type="button" class="type-btn active" data-type="BHP">BHP · 60 zł</button>
-                <button type="button" class="type-btn" data-type="Komplet">Komplet · 75 zł</button>
-              </div>
-            </label>
-            <label>
-              Start
-              <input type="time" id="start-time" required />
-            </label>
-            <label>
-              Koniec
-              <input type="time" id="end-time" required />
-            </label>
-            <div class="full note" id="calc-preview">Czas realny: 0:00 · Czas płatny: 0:00 · Kwota: 60 zł</div>
-          </div>
-          <div class="footer-actions">
-            <div class="actions">
-              <button class="primary-btn" type="submit">Zapisz wpis</button>
-              <button class="secondary-btn hidden" type="button" id="cancel-edit">Anuluj edycję</button>
+      <section class="grid">
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2 id="day-form-title">Dzień pracy</h2>
+              <div class="muted">Najpierw zapisujesz dzień z godzinami pracy. Miejscowość wybierasz przy każdym zleceniu.</div>
             </div>
           </div>
-        </form>
+          <form id="day-form" class="grid" autocomplete="off">
+            <div class="form-grid">
+              <label>
+                Data
+                <input type="date" id="day-date" required />
+              </label>
+              <label>
+                Start
+                <input type="time" id="day-start" required />
+              </label>
+              <label>
+                Koniec
+                <input type="time" id="day-end" required />
+              </label>
+              <div class="full note" id="day-preview">Czas realny: 0:00 · Czas płatny: 0:00</div>
+            </div>
+            <div class="actions">
+              <button class="primary-btn" type="submit">Zapisz dzień pracy</button>
+              <button class="secondary-btn hidden" type="button" id="day-cancel-edit">Anuluj edycję</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2 id="order-form-title">Zlecenie</h2>
+              <div class="muted">Dodajesz zlecenie do wybranego dnia pracy.</div>
+            </div>
+          </div>
+          <div class="helper" id="selected-day-helper">Najpierw utwórz albo wybierz dzień pracy z listy poniżej.</div>
+          <form id="order-form" class="grid" autocomplete="off" style="margin-top:1rem">
+            <div class="form-grid">
+              <label>
+                Nr zlecenia
+                <input type="text" id="order-number" maxlength="8" placeholder="max 8 znaków" required />
+              </label>
+              <label>
+                Miejscowość
+                <input type="text" id="order-location" list="locations-list" placeholder="Np. Kraków" required />
+              </label>
+              <label class="full">
+                Typ zlecenia
+                <div class="segmented" role="group" aria-label="Typ zlecenia">
+                  <button type="button" class="type-btn active" data-type="BHP">BHP · 60 zł</button>
+                  <button type="button" class="type-btn" data-type="Komplet">Komplet · 75 zł</button>
+                </div>
+              </label>
+              <div class="full note" id="order-preview">Kwota: 60 zł</div>
+            </div>
+            <div class="actions">
+              <button class="primary-btn" type="submit">Dodaj zlecenie</button>
+              <button class="secondary-btn hidden" type="button" id="order-cancel-edit">Anuluj edycję</button>
+            </div>
+          </form>
+        </section>
       </section>
 
       <section class="grid">
@@ -149,7 +172,7 @@
           <div class="card-head">
             <div>
               <h2>Podsumowanie miesiąca</h2>
-              <div class="muted">Suma czasu realnego, płatnego i kwot dla wybranego miesiąca.</div>
+              <div class="muted">Suma czasu liczona po dniach, zlecenia i kwoty liczone po pozycjach.</div>
             </div>
           </div>
           <div class="monthbar">
@@ -180,17 +203,17 @@
               <input class="hidden" type="file" id="import-json" accept="application/json" />
             </label>
           </div>
-          <p class="note" style="margin-top:.8rem">Dane są zapisywane lokalnie w przeglądarce. Dla bezpieczeństwa warto okresowo eksportować plik do aplikacji Pliki na iPhonie.</p>
+          <p class="note" style="margin-top:.8rem">CSV zawiera osobne wiersze dla zleceń wraz z danymi dnia pracy. JSON zachowuje pełną strukturę dni i zleceń.</p>
         </section>
 
         <section class="card">
           <div class="card-head">
             <div>
-              <h2>Wpisy</h2>
-              <div class="muted">Lista tylko dla wybranego miesiąca.</div>
+              <h2>Dni i zlecenia</h2>
+              <div class="muted">Wybierz dzień, aby szybko dodać kolejne zlecenie.</div>
             </div>
           </div>
-          <div id="entries" class="list"></div>
+          <div id="days-list" class="list"></div>
         </section>
       </section>
     </main>
@@ -200,22 +223,28 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'ewidencja-pracy-v1';
+    const STORAGE_KEY = 'ewidencja-pracy-v2';
+    const LEGACY_KEY = 'ewidencja-pracy-v1';
     const RATE = { BHP: 60, Komplet: 75 };
-    const state = { entries: [], editId: null, currentType: 'BHP', theme: 'light' };
+    const state = { days: [], selectedDayId: null, editDayId: null, editOrderId: null, currentType: 'BHP', theme: 'light' };
 
     const els = {
-      form: document.getElementById('entry-form'),
-      date: document.getElementById('work-date'),
-      location: document.getElementById('location'),
+      dayForm: document.getElementById('day-form'),
+      dayDate: document.getElementById('day-date'),
+            dayStart: document.getElementById('day-start'),
+      dayEnd: document.getElementById('day-end'),
+      dayPreview: document.getElementById('day-preview'),
+      dayTitle: document.getElementById('day-form-title'),
+      dayCancel: document.getElementById('day-cancel-edit'),
+      orderForm: document.getElementById('order-form'),
       orderNumber: document.getElementById('order-number'),
-      start: document.getElementById('start-time'),
-      end: document.getElementById('end-time'),
-      preview: document.getElementById('calc-preview'),
+      orderLocation: document.getElementById('order-location'),
+      orderPreview: document.getElementById('order-preview'),
+      orderTitle: document.getElementById('order-form-title'),
+      orderCancel: document.getElementById('order-cancel-edit'),
+      helper: document.getElementById('selected-day-helper'),
       month: document.getElementById('month-filter'),
-      entries: document.getElementById('entries'),
-      formTitle: document.getElementById('form-title'),
-      cancelEdit: document.getElementById('cancel-edit'),
+      list: document.getElementById('days-list'),
       locationsList: document.getElementById('locations-list'),
       toast: document.getElementById('toast'),
       sums: {
@@ -235,84 +264,175 @@
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ entries: state.entries }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ days: state.days }));
+    }
+
+    function migrateLegacy(entries) {
+      const map = new Map();
+      for (const entry of entries) {
+        const key = `${entry.date}__${entry.location}__${entry.start}__${entry.end}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            id: crypto.randomUUID(),
+            date: entry.date,
+            start: entry.start,
+            end: entry.end,
+            realMinutes: entry.realMinutes,
+            paidMinutes: entry.paidMinutes,
+            orders: []
+          });
+        }
+        map.get(key).orders.push({
+          id: entry.id || crypto.randomUUID(),
+          orderNumber: entry.orderNumber,
+          location: entry.location || '',
+          type: entry.type,
+          amount: entry.amount || RATE[entry.type] || 0
+        });
+      }
+      return [...map.values()].sort((a,b) => (a.date + a.start).localeCompare(b.date + b.start));
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        state.entries = Array.isArray(parsed.entries) ? parsed.entries : [];
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.days = Array.isArray(parsed.days) ? parsed.days : [];
+          return;
+        }
+        const legacy = localStorage.getItem(LEGACY_KEY);
+        if (legacy) {
+          const parsedLegacy = JSON.parse(legacy);
+          if (Array.isArray(parsedLegacy.entries)) {
+            state.days = migrateLegacy(parsedLegacy.entries);
+            saveState();
+            showToast('Przeniesiono dane do nowego układu.');
+          }
+        }
       } catch (_) {
-        state.entries = [];
+        state.days = [];
       }
     }
 
-    function todayISO() {
-      return new Date().toISOString().slice(0, 10);
-    }
-
-    function monthISO(dateStr) {
-      return dateStr.slice(0, 7);
-    }
-
-    function toMinutes(hhmm) {
-      if (!hhmm) return 0;
-      const [h, m] = hhmm.split(':').map(Number);
-      return h * 60 + m;
-    }
-
-    function formatMinutes(total) {
-      const sign = total < 0 ? '-' : '';
-      const abs = Math.abs(total);
-      const h = Math.floor(abs / 60);
-      const m = abs % 60;
-      return `${sign}${h}:${String(m).padStart(2, '0')}`;
-    }
+    function todayISO() { return new Date().toISOString().slice(0,10); }
+    function monthISO(dateStr) { return dateStr.slice(0,7); }
+    function toMinutes(hhmm) { if (!hhmm) return 0; const [h,m] = hhmm.split(':').map(Number); return h*60+m; }
+    function formatMinutes(total) { const h = Math.floor(total/60); const m = total%60; return `${h}:${String(m).padStart(2,'0')}`; }
+    function sanitizeOrder(value) { return value.trim().slice(0,8); }
+    function escapeHtml(value) { return String(value).replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
     function calcTimes(start, end) {
       const startMin = toMinutes(start);
       const endMin = toMinutes(end);
-      if (endMin < startMin) return { valid: false, real: 0, paid: 0 };
+      if (endMin < startMin) return { valid:false, real:0, paid:0 };
       const real = endMin - startMin;
       const overtime = Math.max(real - 480, 0);
       const paid = Math.min(real, 480) + Math.round(overtime * 1.5);
-      return { valid: true, real, paid };
+      return { valid:true, real, paid };
     }
 
-    function sanitizeOrder(value) {
-      return value.trim().slice(0, 8);
+    function getSelectedMonthDays() {
+      return state.days
+        .filter(day => monthISO(day.date) === els.month.value)
+        .sort((a,b) => (a.date + a.start).localeCompare(b.date + b.start));
     }
 
-    function getSelectedMonthEntries() {
-      return state.entries
-        .filter(entry => monthISO(entry.date) === els.month.value)
-        .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-    }
+    function getDayById(id) { return state.days.find(day => day.id === id); }
 
     function renderLocations() {
-      const locations = [...new Set(state.entries.map(e => e.location).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'pl'));
+      const locations = [...new Set(state.days.flatMap(d => d.orders.map(o => o.location)).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'pl'));
       els.locationsList.innerHTML = locations.map(loc => `<option value="${escapeHtml(loc)}"></option>`).join('');
     }
 
-    function updatePreview() {
-      const type = state.currentType;
-      const { valid, real, paid } = calcTimes(els.start.value, els.end.value);
-      if (!valid) {
-        els.preview.textContent = 'Godzina końca nie może być wcześniejsza niż start.';
+    function updateDayPreview() {
+      if (!els.dayStart.value || !els.dayEnd.value) {
+        els.dayPreview.textContent = 'Uzupełnij godziny, aby wyliczyć czas dnia.';
         return;
       }
-      els.preview.textContent = `Czas realny: ${formatMinutes(real)} · Czas płatny: ${formatMinutes(paid)} · Kwota: ${RATE[type]} zł`;
+      const { valid, real, paid } = calcTimes(els.dayStart.value, els.dayEnd.value);
+      if (!valid) {
+        els.dayPreview.textContent = 'Godzina końca nie może być wcześniejsza niż start.';
+        return;
+      }
+      els.dayPreview.textContent = `Czas realny: ${formatMinutes(real)} · Czas płatny: ${formatMinutes(paid)}`;
+    }
+
+    function updateOrderPreview() {
+      els.orderPreview.textContent = `Kwota: ${RATE[state.currentType]} zł`;
+    }
+
+    function setType(type) {
+      state.currentType = type;
+      document.querySelectorAll('.type-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.type === type));
+      updateOrderPreview();
+    }
+
+    function selectDay(dayId, scroll = false) {
+      state.selectedDayId = dayId;
+      const day = getDayById(dayId);
+      if (!day) {
+        els.helper.textContent = 'Najpierw utwórz albo wybierz dzień pracy z listy poniżej.';
+      } else {
+        els.helper.textContent = `Wybrany dzień: ${day.date} · ${day.start}–${day.end} · czas płatny ${formatMinutes(day.paidMinutes)}`;
+      }
+      renderDays();
+      if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetDayForm() {
+      state.editDayId = null;
+      els.dayForm.reset();
+      els.dayDate.value = todayISO();
+      els.dayTitle.textContent = 'Dzień pracy';
+      els.dayCancel.classList.add('hidden');
+      updateDayPreview();
+    }
+
+    function resetOrderForm() {
+      state.editOrderId = null;
+      els.orderForm.reset();
+      state.currentType = 'BHP';
+      document.querySelectorAll('.type-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.type === 'BHP'));
+      els.orderTitle.textContent = 'Zlecenie';
+      els.orderCancel.classList.add('hidden');
+      updateOrderPreview();
+    }
+
+    function fillDayForm(day) {
+      state.editDayId = day.id;
+      els.dayTitle.textContent = 'Edycja dnia pracy';
+      els.dayCancel.classList.remove('hidden');
+      els.dayDate.value = day.date;
+      els.dayStart.value = day.start;
+      els.dayEnd.value = day.end;
+      updateDayPreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fillOrderForm(dayId, orderId) {
+      const day = getDayById(dayId);
+      if (!day) return;
+      const order = day.orders.find(o => o.id === orderId);
+      if (!order) return;
+      selectDay(dayId);
+      state.editOrderId = orderId;
+      els.orderTitle.textContent = 'Edycja zlecenia';
+      els.orderCancel.classList.remove('hidden');
+      els.orderNumber.value = order.orderNumber;
+      els.orderLocation.value = order.location || '';
+      setType(order.type);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderSummary() {
-      const entries = getSelectedMonthEntries();
-      const totalReal = entries.reduce((sum, e) => sum + e.realMinutes, 0);
-      const totalPaid = entries.reduce((sum, e) => sum + e.paidMinutes, 0);
-      const bhp = entries.filter(e => e.type === 'BHP').length;
-      const komplet = entries.filter(e => e.type === 'Komplet').length;
-      const amount = entries.reduce((sum, e) => sum + e.amount, 0);
+      const days = getSelectedMonthDays();
+      const totalReal = days.reduce((sum, day) => sum + day.realMinutes, 0);
+      const totalPaid = days.reduce((sum, day) => sum + day.paidMinutes, 0);
+      const orders = days.flatMap(day => day.orders);
+      const bhp = orders.filter(order => order.type === 'BHP').length;
+      const komplet = orders.filter(order => order.type === 'Komplet').length;
+      const amount = orders.reduce((sum, order) => sum + order.amount, 0);
       els.sums.real.textContent = formatMinutes(totalReal);
       els.sums.paid.textContent = formatMinutes(totalPaid);
       els.sums.bhp.textContent = String(bhp);
@@ -320,31 +440,39 @@
       els.sums.amount.textContent = `${amount} zł`;
     }
 
-    function escapeHtml(value) {
-      return value.replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    }
-
-    function renderEntries() {
-      const entries = getSelectedMonthEntries();
-      if (!entries.length) {
-        els.entries.innerHTML = '<div class="empty">Brak wpisów w wybranym miesiącu.</div>';
+    function renderDays() {
+      const days = getSelectedMonthDays();
+      if (!days.length) {
+        els.list.innerHTML = '<div class="empty">Brak dni pracy w wybranym miesiącu.</div>';
         return;
       }
-      els.entries.innerHTML = entries.map(entry => `
-        <article class="entry">
-          <div class="entry-top">
-            <div>
-              <div class="entry-title">${escapeHtml(entry.date)} · ${escapeHtml(entry.location)}</div>
-              <div class="muted">Zlecenie: ${escapeHtml(entry.orderNumber)} · ${escapeHtml(entry.start)}–${escapeHtml(entry.end)}</div>
+      els.list.innerHTML = days.map(day => `
+        <article class="day-card ${state.selectedDayId === day.id ? 'selected' : ''}">
+          <div class="day-head">
+            <div class="day-meta">
+              <div class="entry-title">${escapeHtml(day.date)} · ${escapeHtml(day.location)}</div>
+              <div class="muted">${escapeHtml(day.start)}–${escapeHtml(day.end)} · czas realny ${formatMinutes(day.realMinutes)} · czas płatny ${formatMinutes(day.paidMinutes)}</div>
             </div>
-            <div class="pill ${entry.type === 'BHP' ? 'bhp' : 'komplet'}">${entry.type} · ${entry.amount} zł</div>
-          </div>
-          <div class="entry-bottom" style="margin-top:.8rem">
-            <div class="muted">Czas realny: ${formatMinutes(entry.realMinutes)} · Czas płatny: ${formatMinutes(entry.paidMinutes)}</div>
             <div class="row-actions">
-              <button type="button" data-edit="${entry.id}">Edytuj</button>
-              <button type="button" data-delete="${entry.id}">Usuń</button>
+              <button type="button" data-select-day="${day.id}">Wybierz</button>
+              <button type="button" data-edit-day="${day.id}">Edytuj dzień</button>
+              <button type="button" data-delete-day="${day.id}">Usuń dzień</button>
             </div>
+          </div>
+          <div class="orders">
+            ${day.orders.length ? day.orders.map(order => `
+              <div class="order-row">
+                <div>
+                  <div class="entry-title">Zlecenie ${escapeHtml(order.orderNumber)}</div>
+                  <div class="muted">Miejscowość: ${escapeHtml(order.location || '-')} · Typ: ${escapeHtml(order.type)} · kwota: ${order.amount} zł</div>
+                </div>
+                <div class="row-actions">
+                  <span class="pill ${order.type === 'BHP' ? 'bhp' : 'komplet'}">${order.type}</span>
+                  <button type="button" data-edit-order="${day.id}|${order.id}">Edytuj</button>
+                  <button type="button" data-delete-order="${day.id}|${order.id}">Usuń</button>
+                </div>
+              </div>
+            `).join('') : '<div class="empty">Ten dzień nie ma jeszcze zleceń.</div>'}
           </div>
         </article>
       `).join('');
@@ -353,38 +481,17 @@
     function renderAll() {
       renderLocations();
       renderSummary();
-      renderEntries();
-      updatePreview();
-    }
-
-    function resetForm() {
-      state.editId = null;
-      els.form.reset();
-      els.date.value = todayISO();
-      state.currentType = 'BHP';
-      document.querySelectorAll('.type-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.type === 'BHP'));
-      els.cancelEdit.classList.add('hidden');
-      els.formTitle.textContent = 'Nowy wpis';
-      updatePreview();
-    }
-
-    function setType(type) {
-      state.currentType = type;
-      document.querySelectorAll('.type-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.type === type));
-      updatePreview();
-    }
-
-    function fillForm(entry) {
-      state.editId = entry.id;
-      els.formTitle.textContent = 'Edycja wpisu';
-      els.cancelEdit.classList.remove('hidden');
-      els.date.value = entry.date;
-      els.location.value = entry.location;
-      els.orderNumber.value = entry.orderNumber;
-      els.start.value = entry.start;
-      els.end.value = entry.end;
-      setType(entry.type);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderDays();
+      updateDayPreview();
+      updateOrderPreview();
+      if (state.selectedDayId && !getDayById(state.selectedDayId)) state.selectedDayId = null;
+      if (!state.selectedDayId && state.days.length) {
+        const currentMonthDays = getSelectedMonthDays();
+        if (currentMonthDays.length) selectDay(currentMonthDays[0].id);
+      }
+      if (!state.selectedDayId) {
+        els.helper.textContent = 'Najpierw utwórz albo wybierz dzień pracy z listy poniżej.';
+      }
     }
 
     function exportBlob(filename, content, type) {
@@ -400,14 +507,17 @@
     }
 
     function exportJSON() {
-      const payload = JSON.stringify({ exportedAt: new Date().toISOString(), entries: state.entries }, null, 2);
+      const payload = JSON.stringify({ exportedAt: new Date().toISOString(), days: state.days }, null, 2);
       exportBlob(`ewidencja-pracy-${els.month.value || 'backup'}.json`, payload, 'application/json');
       showToast('Wyeksportowano JSON.');
     }
 
     function exportCSV() {
-      const rows = [['data','miejscowosc','nr_zlecenia','typ','start','koniec','czas_realny_min','czas_platny_min','kwota_zl']];
-      state.entries.forEach(e => rows.push([e.date, e.location, e.orderNumber, e.type, e.start, e.end, e.realMinutes, e.paidMinutes, e.amount]));
+      const rows = [['data','miejscowosc','start','koniec','czas_realny_min','czas_platny_min','nr_zlecenia','typ','kwota_zl']];
+      state.days.forEach(day => {
+        if (!day.orders.length) rows.push([day.date, '', day.start, day.end, day.realMinutes, day.paidMinutes, '', '', '']);
+        day.orders.forEach(order => rows.push([day.date, order.location || '', day.start, day.end, day.realMinutes, day.paidMinutes, order.orderNumber, order.type, order.amount]));
+      });
       const csv = rows.map(row => row.map(v => `"${String(v).replaceAll('"','""')}"`).join(';')).join('\n');
       exportBlob(`ewidencja-pracy-${els.month.value || 'backup'}.csv`, csv, 'text/csv;charset=utf-8');
       showToast('Wyeksportowano CSV.');
@@ -419,9 +529,17 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (!Array.isArray(parsed.entries)) throw new Error('bad');
-          state.entries = parsed.entries;
+          if (Array.isArray(parsed.days)) {
+            state.days = parsed.days;
+          } else if (Array.isArray(parsed.entries)) {
+            state.days = migrateLegacy(parsed.entries);
+          } else {
+            throw new Error('bad');
+          }
           saveState();
+          resetDayForm();
+          resetOrderForm();
+          state.selectedDayId = null;
           renderAll();
           showToast('Zaimportowano dane.');
         } catch (_) {
@@ -432,65 +550,106 @@
     }
 
     document.querySelectorAll('.type-btn').forEach(btn => btn.addEventListener('click', () => setType(btn.dataset.type)));
-    [els.start, els.end].forEach(el => el.addEventListener('input', updatePreview));
+    [els.dayStart, els.dayEnd].forEach(el => el.addEventListener('input', updateDayPreview));
 
-    els.form.addEventListener('submit', event => {
+    els.dayForm.addEventListener('submit', event => {
       event.preventDefault();
-      const orderNumber = sanitizeOrder(els.orderNumber.value);
-      const location = els.location.value.trim();
-      const date = els.date.value;
-      const start = els.start.value;
-      const end = els.end.value;
+      const date = els.dayDate.value;
+      const start = els.dayStart.value;
+      const end = els.dayEnd.value;
       const calc = calcTimes(start, end);
-      if (!date || !location || !orderNumber || !start || !end) {
-        showToast('Uzupełnij wszystkie pola.');
+      if (!date || !start || !end) {
+        showToast('Uzupełnij wszystkie pola dnia pracy.');
         return;
       }
       if (!calc.valid) {
         showToast('Godzina końca musi być późniejsza od startu.');
         return;
       }
-      const entry = {
-        id: state.editId || crypto.randomUUID(),
-        date,
-        location,
-        orderNumber,
-        type: state.currentType,
-        start,
-        end,
+      const day = {
+        id: state.editDayId || crypto.randomUUID(),
+        date, start, end,
         realMinutes: calc.real,
         paidMinutes: calc.paid,
-        amount: RATE[state.currentType]
+        orders: state.editDayId ? (getDayById(state.editDayId)?.orders || []) : []
       };
-      if (state.editId) {
-        state.entries = state.entries.map(item => item.id === state.editId ? entry : item);
-        showToast('Zapisano zmiany.');
+      if (state.editDayId) {
+        state.days = state.days.map(item => item.id === state.editDayId ? day : item);
+        showToast('Zapisano dzień pracy.');
       } else {
-        state.entries.push(entry);
-        showToast('Dodano wpis.');
+        state.days.push(day);
+        showToast('Dodano dzień pracy.');
       }
       saveState();
+      resetDayForm();
+      selectDay(day.id);
       renderAll();
-      resetForm();
     });
 
-    els.entries.addEventListener('click', event => {
-      const editId = event.target.dataset.edit;
-      const deleteId = event.target.dataset.delete;
-      if (editId) {
-        const entry = state.entries.find(item => item.id === editId);
-        if (entry) fillForm(entry);
+    els.orderForm.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!state.selectedDayId) {
+        showToast('Najpierw wybierz dzień pracy.');
+        return;
       }
-      if (deleteId) {
-        state.entries = state.entries.filter(item => item.id !== deleteId);
+      const day = getDayById(state.selectedDayId);
+      if (!day) {
+        showToast('Wybrany dzień już nie istnieje.');
+        return;
+      }
+      const orderNumber = sanitizeOrder(els.orderNumber.value);
+      const location = els.orderLocation.value.trim();
+      if (!orderNumber || !location) {
+        showToast('Wpisz numer zlecenia i miejscowość.');
+        return;
+      }
+      const order = { id: state.editOrderId || crypto.randomUUID(), orderNumber, location, type: state.currentType, amount: RATE[state.currentType] };
+      state.days = state.days.map(item => {
+        if (item.id !== day.id) return item;
+        const orders = state.editOrderId ? item.orders.map(existing => existing.id === state.editOrderId ? order : existing) : [...item.orders, order];
+        return { ...item, orders };
+      });
+      saveState();
+      showToast(state.editOrderId ? 'Zapisano zlecenie.' : 'Dodano zlecenie.');
+      resetOrderForm();
+      renderAll();
+    });
+
+    els.list.addEventListener('click', event => {
+      const selectId = event.target.dataset.selectDay;
+      const editDayId = event.target.dataset.editDay;
+      const deleteDayId = event.target.dataset.deleteDay;
+      const editOrderKey = event.target.dataset.editOrder;
+      const deleteOrderKey = event.target.dataset.deleteOrder;
+
+      if (selectId) selectDay(selectId, true);
+      if (editDayId) {
+        const day = getDayById(editDayId);
+        if (day) fillDayForm(day);
+      }
+      if (deleteDayId) {
+        state.days = state.days.filter(day => day.id !== deleteDayId);
+        if (state.selectedDayId === deleteDayId) state.selectedDayId = null;
         saveState();
         renderAll();
-        if (state.editId === deleteId) resetForm();
-        showToast('Usunięto wpis.');
+        showToast('Usunięto dzień pracy.');
+      }
+      if (editOrderKey) {
+        const [dayId, orderId] = editOrderKey.split('|');
+        fillOrderForm(dayId, orderId);
+      }
+      if (deleteOrderKey) {
+        const [dayId, orderId] = deleteOrderKey.split('|');
+        state.days = state.days.map(day => day.id !== dayId ? day : { ...day, orders: day.orders.filter(order => order.id !== orderId) });
+        if (state.editOrderId === orderId) resetOrderForm();
+        saveState();
+        renderAll();
+        showToast('Usunięto zlecenie.');
       }
     });
 
-    els.cancelEdit.addEventListener('click', resetForm);
+    els.dayCancel.addEventListener('click', resetDayForm);
+    els.orderCancel.addEventListener('click', resetOrderForm);
     els.month.addEventListener('input', renderAll);
     document.getElementById('current-month').addEventListener('click', () => { els.month.value = todayISO().slice(0,7); renderAll(); });
     document.getElementById('export-json').addEventListener('click', exportJSON);
@@ -511,9 +670,11 @@
     });
 
     loadState();
-    els.date.value = todayISO();
+    els.dayDate.value = todayISO();
     els.month.value = todayISO().slice(0,7);
     renderAll();
+    resetDayForm();
+    resetOrderForm();
   </script>
 </body>
 </html>
