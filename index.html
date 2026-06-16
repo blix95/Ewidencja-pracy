@@ -65,6 +65,11 @@
 .table{width:100%;border-collapse:collapse;min-width:560px}
 .table th,.table td{padding:.9rem .85rem;text-align:left;border-bottom:1px solid color-mix(in srgb, var(--color-text) 8%, transparent);font-size:var(--text-sm)}
 .table th{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-muted);background:var(--color-surface)}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
+.calc-box{padding:var(--space-4);border-radius:var(--radius-lg);background:var(--color-surface-2);border:1px solid color-mix(in srgb, var(--color-text) 8%, transparent)}
+.calc-box .label{font-size:var(--text-xs);color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em}
+.calc-box .value{margin-top:.35rem;font-size:var(--text-lg);font-weight:700}
+@media (max-width: 680px){.calc-grid{grid-template-columns:1fr}}
     .stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
     .stat{padding:var(--space-4);border-radius:var(--radius-lg);background:var(--color-surface-2);border:1px solid color-mix(in srgb, var(--color-text) 8%, transparent)}
     .stat .label{font-size:var(--text-xs);color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em}
@@ -223,12 +228,71 @@
           <div class="tabs" role="tablist" aria-label="Widok miesiąca">
             <button class="tab-btn active" type="button" data-tab="days">Dni i zlecenia</button>
             <button class="tab-btn" type="button" data-tab="orders">Wszystkie zlecenia</button>
+            <button class="tab-btn" type="button" data-tab="salary">Wypłata miesiąca</button>
           </div>
           <div id="tab-days" class="tab-panel">
             <div id="days-list" class="list"></div>
           </div>
           <div id="tab-orders" class="tab-panel hidden">
             <div id="orders-month-list"></div>
+          </div>
+          <div id="tab-salary" class="tab-panel hidden">
+            <div class="grid">
+              <div class="card" style="padding:0;border:none;box-shadow:none;background:transparent">
+                <div class="card-head">
+                  <div>
+                    <h3>Kalkulator wypłaty</h3>
+                    <div class="muted">Premia zaciąga się automatycznie z sumy zleceń w wybranym miesiącu.</div>
+                  </div>
+                </div>
+                <form id="salary-form" class="grid" autocomplete="off">
+                  <div class="form-grid">
+                    <label>
+                      Podstawa wypłaty
+                      <input type="number" id="base-salary" min="0" step="0.01" value="3875" />
+                    </label>
+                    <label>
+                      Premia za zlecenia
+                      <input type="number" id="bonus-salary" min="0" step="0.01" readonly />
+                    </label>
+                    <label>
+                      Dni robocze
+                      <input type="number" id="work-days" min="0" step="1" value="0" />
+                    </label>
+                    <label>
+                      Dni urlopowe
+                      <input type="number" id="vacation-days" min="0" step="1" value="0" />
+                    </label>
+                    <label>
+                      Delegacje (dni)
+                      <input type="number" id="trip-days" min="0" step="1" value="0" />
+                    </label>
+                    <div class="full helper">Jeśli wpiszesz dni urlopowe większe od 0, aplikacja policzy składnik urlopowy z 3 poprzednich miesięcy.</div>
+                    <label>
+                      Pensja miesiąc -1
+                      <input type="number" id="prev-salary-1" min="0" step="0.01" value="0" />
+                    </label>
+                    <label>
+                      Pensja miesiąc -2
+                      <input type="number" id="prev-salary-2" min="0" step="0.01" value="0" />
+                    </label>
+                    <label class="full">
+                      Pensja miesiąc -3
+                      <input type="number" id="prev-salary-3" min="0" step="0.01" value="0" />
+                    </label>
+                  </div>
+                </form>
+              </div>
+              <div class="calc-grid">
+                <div class="calc-box"><div class="label">Podstawa po potrąceniu urlopu</div><div class="value" id="salary-base-result">0 zł</div></div>
+                <div class="calc-box"><div class="label">Składnik urlopowy</div><div class="value" id="salary-vacation-result">0 zł</div></div>
+                <div class="calc-box"><div class="label">Premia</div><div class="value" id="salary-bonus-result">0 zł</div></div>
+                <div class="calc-box"><div class="label">Delegacje</div><div class="value" id="salary-trip-result">0 zł</div></div>
+                <div class="calc-box"><div class="label">Stawka za 1 dzień urlopu</div><div class="value" id="salary-vacation-day-rate">0 zł</div></div>
+                <div class="calc-box"><div class="label">Wypłata łącznie</div><div class="value" id="salary-total-result">0 zł</div></div>
+              </div>
+              <div class="helper" id="salary-explanation">Wpisz dane miesiąca, aby obliczyć wypłatę.</div>
+            </div>
           </div>
         </section>
       </section>
@@ -239,10 +303,10 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'ewidencja-pracy-v2';
+    const STORAGE_KEY = 'ewidencja-pracy-v3';
     const LEGACY_KEY = 'ewidencja-pracy-v1';
     const RATE = { BHP: 60, Komplet: 75 };
-    const state = { days: [], selectedDayId: null, editDayId: null, editOrderId: null, currentType: 'BHP', theme: 'light' };
+    const state = { days: [], salaryByMonth: {}, selectedDayId: null, editDayId: null, editOrderId: null, currentType: 'BHP', theme: 'light' };
 
     const els = {
       dayForm: document.getElementById('day-form'),
@@ -262,8 +326,26 @@
       month: document.getElementById('month-filter'),
       list: document.getElementById('days-list'),
       ordersMonthList: document.getElementById('orders-month-list'),
+      salaryForm: document.getElementById('salary-form'),
+      baseSalary: document.getElementById('base-salary'),
+      bonusSalary: document.getElementById('bonus-salary'),
+      workDays: document.getElementById('work-days'),
+      vacationDays: document.getElementById('vacation-days'),
+      tripDays: document.getElementById('trip-days'),
+      prevSalary1: document.getElementById('prev-salary-1'),
+      prevSalary2: document.getElementById('prev-salary-2'),
+      prevSalary3: document.getElementById('prev-salary-3'),
       locationsList: document.getElementById('locations-list'),
       toast: document.getElementById('toast'),
+      salaryResults: {
+        base: document.getElementById('salary-base-result'),
+        vacation: document.getElementById('salary-vacation-result'),
+        bonus: document.getElementById('salary-bonus-result'),
+        trip: document.getElementById('salary-trip-result'),
+        vacationRate: document.getElementById('salary-vacation-day-rate'),
+        total: document.getElementById('salary-total-result'),
+        explanation: document.getElementById('salary-explanation')
+      },
       sums: {
         real: document.getElementById('sum-real'),
         paid: document.getElementById('sum-paid'),
@@ -281,7 +363,7 @@
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ days: state.days }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ days: state.days, salaryByMonth: state.salaryByMonth }));
     }
 
     function migrateLegacy(entries) {
@@ -316,6 +398,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           state.days = Array.isArray(parsed.days) ? parsed.days : [];
+          state.salaryByMonth = parsed.salaryByMonth && typeof parsed.salaryByMonth === 'object' ? parsed.salaryByMonth : {};
           return;
         }
         const legacy = localStorage.getItem(LEGACY_KEY);
@@ -467,6 +550,90 @@
       }))).sort((a,b) => (a.date + a.orderNumber + a.location).localeCompare(b.date + b.orderNumber + b.location));
     }
 
+    function formatCurrency(value) {
+      return `${Number(value || 0).toFixed(2)} zł`;
+    }
+
+    function getCurrentSalarySettings() {
+      const key = els.month.value || todayISO().slice(0,7);
+      if (!state.salaryByMonth[key]) {
+        state.salaryByMonth[key] = {
+          baseSalary: 3875,
+          workDays: 0,
+          vacationDays: 0,
+          tripDays: 0,
+          prevSalary1: 0,
+          prevSalary2: 0,
+          prevSalary3: 0
+        };
+      }
+      return state.salaryByMonth[key];
+    }
+
+    function fillSalaryFormFromState() {
+      const settings = getCurrentSalarySettings();
+      els.baseSalary.value = settings.baseSalary;
+      els.workDays.value = settings.workDays;
+      els.vacationDays.value = settings.vacationDays;
+      els.tripDays.value = settings.tripDays;
+      els.prevSalary1.value = settings.prevSalary1;
+      els.prevSalary2.value = settings.prevSalary2;
+      els.prevSalary3.value = settings.prevSalary3;
+      els.bonusSalary.value = getSelectedMonthBonus().toFixed(2);
+    }
+
+    function persistSalaryForm() {
+      const settings = getCurrentSalarySettings();
+      settings.baseSalary = Number(els.baseSalary.value) || 0;
+      settings.workDays = Number(els.workDays.value) || 0;
+      settings.vacationDays = Number(els.vacationDays.value) || 0;
+      settings.tripDays = Number(els.tripDays.value) || 0;
+      settings.prevSalary1 = Number(els.prevSalary1.value) || 0;
+      settings.prevSalary2 = Number(els.prevSalary2.value) || 0;
+      settings.prevSalary3 = Number(els.prevSalary3.value) || 0;
+      saveState();
+    }
+
+    function getSelectedMonthBonus() {
+      return getSelectedMonthDays().flatMap(day => day.orders).reduce((sum, order) => sum + (Number(order.amount) || 0), 0);
+    }
+
+    function calculateSalary() {
+      const bonus = getSelectedMonthBonus();
+      const currentMonth = els.month.value || todayISO().slice(0,7);
+      if (!state.salaryByMonth[currentMonth]) fillSalaryFormFromState();
+      const baseSalary = Number(els.baseSalary.value) || 0;
+      const workDays = Number(els.workDays.value) || 0;
+      const vacationDays = Number(els.vacationDays.value) || 0;
+      const tripDays = Number(els.tripDays.value) || 0;
+      const prev1 = Number(els.prevSalary1.value) || 0;
+      const prev2 = Number(els.prevSalary2.value) || 0;
+      const prev3 = Number(els.prevSalary3.value) || 0;
+      const tripAmount = tripDays * 45;
+      let reducedBase = baseSalary;
+      let vacationRate = 0;
+      let vacationAmount = 0;
+      let explanation = 'Brak dni urlopowych: wypłata = podstawa + premia + delegacje.';
+
+      if (workDays > 0 && vacationDays > 0) {
+        const avgPrevSalary = (prev1 + prev2 + prev3) / 3;
+        reducedBase = (baseSalary / workDays) * Math.max(workDays - vacationDays, 0);
+        vacationRate = avgPrevSalary / workDays;
+        vacationAmount = vacationRate * vacationDays;
+        explanation = 'Przy urlopie: podstawa jest pomniejszana o dni urlopowe, a składnik urlopowy liczony jest jako średnia z 3 poprzednich miesięcy podzielona przez dni robocze i pomnożona przez dni urlopowe.';
+      }
+
+      const total = reducedBase + vacationAmount + bonus + tripAmount;
+      els.bonusSalary.value = bonus.toFixed(2);
+      els.salaryResults.base.textContent = formatCurrency(reducedBase);
+      els.salaryResults.vacation.textContent = formatCurrency(vacationAmount);
+      els.salaryResults.bonus.textContent = formatCurrency(bonus);
+      els.salaryResults.trip.textContent = formatCurrency(tripAmount);
+      els.salaryResults.vacationRate.textContent = formatCurrency(vacationRate);
+      els.salaryResults.total.textContent = formatCurrency(total);
+      els.salaryResults.explanation.textContent = explanation;
+    }
+
     function renderOrdersMonthList() {
       const orders = getSelectedMonthOrders();
       if (!orders.length) {
@@ -542,6 +709,8 @@
       renderSummary();
       renderDays();
       renderOrdersMonthList();
+      fillSalaryFormFromState();
+      calculateSalary();
       updateDayPreview();
       updateOrderPreview();
       if (state.selectedDayId && !getDayById(state.selectedDayId)) state.selectedDayId = null;
@@ -616,6 +785,7 @@
       document.getElementById('tab-orders').classList.toggle('hidden', btn.dataset.tab !== 'orders');
     }));
     [els.dayStart, els.dayEnd].forEach(el => el.addEventListener('input', updateDayPreview));
+    [els.baseSalary, els.workDays, els.vacationDays, els.tripDays, els.prevSalary1, els.prevSalary2, els.prevSalary3].forEach(el => el.addEventListener('input', () => { persistSalaryForm(); calculateSalary(); }));
 
     els.dayForm.addEventListener('submit', event => {
       event.preventDefault();
@@ -715,7 +885,7 @@
 
     els.dayCancel.addEventListener('click', resetDayForm);
     els.orderCancel.addEventListener('click', resetOrderForm);
-    els.month.addEventListener('input', renderAll);
+    els.month.addEventListener('input', () => { fillSalaryFormFromState(); renderAll(); });
     document.getElementById('current-month').addEventListener('click', () => { els.month.value = todayISO().slice(0,7); renderAll(); });
     document.getElementById('export-json').addEventListener('click', exportJSON);
     document.getElementById('export-csv').addEventListener('click', exportCSV);
