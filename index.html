@@ -601,7 +601,7 @@
     function calculateSalary() {
       const bonus = getSelectedMonthBonus();
       const currentMonth = els.month.value || todayISO().slice(0,7);
-      if (!state.salaryByMonth[currentMonth]) fillSalaryFormFromState();
+      getCurrentSalarySettings();
       const baseSalary = Number(els.baseSalary.value) || 0;
       const workDays = Number(els.workDays.value) || 0;
       const vacationDays = Number(els.vacationDays.value) || 0;
@@ -783,6 +783,11 @@
       document.querySelectorAll('.tab-btn').forEach(item => item.classList.toggle('active', item === btn));
       document.getElementById('tab-days').classList.toggle('hidden', btn.dataset.tab !== 'days');
       document.getElementById('tab-orders').classList.toggle('hidden', btn.dataset.tab !== 'orders');
+      document.getElementById('tab-salary').classList.toggle('hidden', btn.dataset.tab !== 'salary');
+      if (btn.dataset.tab === 'salary') {
+        fillSalaryFormFromState();
+        calculateSalary();
+      }
     }));
     [els.dayStart, els.dayEnd].forEach(el => el.addEventListener('input', updateDayPreview));
     [els.baseSalary, els.workDays, els.vacationDays, els.tripDays, els.prevSalary1, els.prevSalary2, els.prevSalary3].forEach(el => el.addEventListener('input', () => { persistSalaryForm(); calculateSalary(); }));
