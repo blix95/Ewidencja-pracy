@@ -67,6 +67,11 @@
 .table th{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-muted);background:var(--color-surface)}
 .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
 .calc-box{padding:var(--space-4);border-radius:var(--radius-lg);background:var(--color-surface-2);border:1px solid color-mix(in srgb, var(--color-text) 8%, transparent)}
+.day-picker{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:var(--space-4)}
+.day-picker select{max-width:100%}
+.progress-card{margin-top:var(--space-3);padding:var(--space-4);border-radius:var(--radius-lg);background:var(--color-surface-2);border:1px solid color-mix(in srgb, var(--color-text) 8%, transparent)}
+.progress-track{height:14px;border-radius:999px;background:var(--color-surface-offset);overflow:hidden;border:1px solid color-mix(in srgb, var(--color-text) 8%, transparent)}
+.progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--color-primary),color-mix(in srgb, var(--color-primary) 55%, white));transition:width 180ms ease}
 .calc-box .label{font-size:var(--text-xs);color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em}
 .calc-box .value{margin-top:.35rem;font-size:var(--text-lg);font-weight:700}
 @media (max-width: 680px){.calc-grid{grid-template-columns:1fr}}
@@ -198,6 +203,11 @@
             <div class="stat"><div class="label">Liczba Komplet</div><div class="value" id="sum-komplet">0</div></div>
             <div class="stat"><div class="label">Suma kwot</div><div class="value" id="sum-amount">0 zł</div></div>
           </div>
+          <div class="progress-card">
+            <div class="label muted" style="margin-bottom:.5rem">Postęp czasu płatnego względem limitu miesiąca</div>
+            <div class="progress-track"><div class="progress-bar" id="paid-progress-bar"></div></div>
+            <div class="note" id="paid-progress-text" style="margin-top:.6rem">0:00 z 0:00</div>
+          </div>
         </section>
 
         <section class="card">
@@ -231,6 +241,10 @@
             <button class="tab-btn" type="button" data-tab="salary">Wypłata miesiąca</button>
           </div>
           <div id="tab-days" class="tab-panel">
+            <div class="day-picker">
+              <select id="day-jump"></select>
+              <button class="secondary-btn" type="button" id="jump-to-day">Przejdź do dnia</button>
+            </div>
             <div id="days-list" class="list"></div>
           </div>
           <div id="tab-orders" class="tab-panel hidden">
@@ -325,6 +339,7 @@
       helper: document.getElementById('selected-day-helper'),
       month: document.getElementById('month-filter'),
       list: document.getElementById('days-list'),
+      dayJump: document.getElementById('day-jump'),
       ordersMonthList: document.getElementById('orders-month-list'),
       salaryForm: document.getElementById('salary-form'),
       baseSalary: document.getElementById('base-salary'),
@@ -337,6 +352,8 @@
       prevSalary3: document.getElementById('prev-salary-3'),
       locationsList: document.getElementById('locations-list'),
       toast: document.getElementById('toast'),
+      paidProgressBar: document.getElementById('paid-progress-bar'),
+      paidProgressText: document.getElementById('paid-progress-text'),
       salaryResults: {
         base: document.getElementById('salary-base-result'),
         vacation: document.getElementById('salary-vacation-result'),
@@ -477,7 +494,12 @@
         els.helper.textContent = `Wybrany dzień: ${day.date} · ${day.start}–${day.end} · czas płatny ${formatMinutes(day.paidMinutes)}`;
       }
       renderDays();
-      if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (els.dayJump) els.dayJump.value = dayId || '';
+      if (scroll) {
+        const node = document.querySelector(`[data-day-card="${dayId}"]`);
+        if (node) node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
     function resetDayForm() {
@@ -527,8 +549,11 @@
 
     function renderSummary() {
       const days = getSelectedMonthDays();
-      const totalReal = days.reduce((sum, day) => sum + day.realMinutes, 0);
-      const totalPaid = days.reduce((sum, day) => sum + day.paidMinutes, 0);
+      const vacationDays = Number(els.vacationDays?.value) || 0;
+      const workDays = Number(els.workDays?.value) || 0;
+      const vacationMinutes = vacationDays * 480;
+      const totalReal = days.reduce((sum, day) => sum + day.realMinutes, 0) + vacationMinutes;
+      const totalPaid = days.reduce((sum, day) => sum + day.paidMinutes, 0) + vacationMinutes;
       const orders = days.flatMap(day => day.orders);
       const bhp = orders.filter(order => order.type === 'BHP').length;
       const komplet = orders.filter(order => order.type === 'Komplet').length;
@@ -538,6 +563,10 @@
       els.sums.bhp.textContent = String(bhp);
       els.sums.komplet.textContent = String(komplet);
       els.sums.amount.textContent = `${amount} zł`;
+      const maxPaid = workDays * 480;
+      const progress = maxPaid > 0 ? Math.min((totalPaid / maxPaid) * 100, 100) : 0;
+      els.paidProgressBar.style.width = `${progress}%`;
+      els.paidProgressText.textContent = `${formatMinutes(totalPaid)} z ${formatMinutes(maxPaid)}`;
     }
 
     function getSelectedMonthOrders() {
@@ -666,14 +695,30 @@
       `;
     }
 
+    function renderDayJump() {
+      const days = getSelectedMonthDays();
+      if (!days.length) {
+        els.dayJump.innerHTML = '<option value="">Brak dni w miesiącu</option>';
+        return;
+      }
+      els.dayJump.innerHTML = days.map(day => `<option value="${day.id}">${day.date} · ${day.start}–${day.end} · ${day.orders.length} zleceń</option>`).join('');
+      if (state.selectedDayId && days.some(day => day.id === state.selectedDayId)) {
+        els.dayJump.value = state.selectedDayId;
+      } else {
+        const todayDay = days.find(day => day.date === todayISO());
+        els.dayJump.value = todayDay ? todayDay.id : days[days.length - 1].id;
+      }
+    }
+
     function renderDays() {
       const days = getSelectedMonthDays();
+      renderDayJump();
       if (!days.length) {
         els.list.innerHTML = '<div class="empty">Brak dni pracy w wybranym miesiącu.</div>';
         return;
       }
       els.list.innerHTML = days.map(day => `
-        <article class="day-card ${state.selectedDayId === day.id ? 'selected' : ''}">
+        <article class="day-card ${state.selectedDayId === day.id ? 'selected' : ''}" data-day-card="${day.id}">
           <div class="day-head">
             <div class="day-meta">
               <div class="entry-title">${escapeHtml(day.date)} · ${escapeHtml(day.location)}</div>
@@ -716,7 +761,10 @@
       if (state.selectedDayId && !getDayById(state.selectedDayId)) state.selectedDayId = null;
       if (!state.selectedDayId && state.days.length) {
         const currentMonthDays = getSelectedMonthDays();
-        if (currentMonthDays.length) selectDay(currentMonthDays[0].id);
+        if (currentMonthDays.length) {
+          const todayDay = currentMonthDays.find(day => day.date === todayISO());
+          selectDay((todayDay || currentMonthDays[currentMonthDays.length - 1]).id);
+        }
       }
       if (!state.selectedDayId) {
         els.helper.textContent = 'Najpierw utwórz albo wybierz dzień pracy z listy poniżej.';
@@ -779,6 +827,9 @@
     }
 
     document.querySelectorAll('.type-btn').forEach(btn => btn.addEventListener('click', () => setType(btn.dataset.type)));
+    document.getElementById('jump-to-day').addEventListener('click', () => {
+      if (els.dayJump.value) selectDay(els.dayJump.value, true);
+    });
     document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach(item => item.classList.toggle('active', item === btn));
       document.getElementById('tab-days').classList.toggle('hidden', btn.dataset.tab !== 'days');
@@ -790,7 +841,7 @@
       }
     }));
     [els.dayStart, els.dayEnd].forEach(el => el.addEventListener('input', updateDayPreview));
-    [els.baseSalary, els.workDays, els.vacationDays, els.tripDays, els.prevSalary1, els.prevSalary2, els.prevSalary3].forEach(el => el.addEventListener('input', () => { persistSalaryForm(); calculateSalary(); }));
+    [els.baseSalary, els.workDays, els.vacationDays, els.tripDays, els.prevSalary1, els.prevSalary2, els.prevSalary3].forEach(el => el.addEventListener('input', () => { persistSalaryForm(); calculateSalary(); renderSummary(); }));
 
     els.dayForm.addEventListener('submit', event => {
       event.preventDefault();
@@ -822,8 +873,8 @@
       }
       saveState();
       resetDayForm();
-      selectDay(day.id);
       renderAll();
+      selectDay(day.id, true);
     });
 
     els.orderForm.addEventListener('submit', event => {
@@ -853,6 +904,7 @@
       showToast(state.editOrderId ? 'Zapisano zlecenie.' : 'Dodano zlecenie.');
       resetOrderForm();
       renderAll();
+      selectDay(day.id, true);
     });
 
     els.list.addEventListener('click', event => {
