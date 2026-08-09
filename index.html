@@ -167,6 +167,10 @@
                 Miejscowość
                 <input type="text" id="order-location" list="locations-list" placeholder="Np. Kraków" required />
               </label>
+              <label>
+                Ilość zleceń
+                <input type="number" id="order-quantity" min="1" max="99" step="1" value="1" inputmode="numeric" />
+              </label>
               <label class="full">
                 Typ zlecenia
                 <div class="segmented" role="group" aria-label="Typ zlecenia">
@@ -333,6 +337,7 @@
       orderForm: document.getElementById('order-form'),
       orderNumber: document.getElementById('order-number'),
       orderLocation: document.getElementById('order-location'),
+      orderQuantity: document.getElementById('order-quantity'),
       orderPreview: document.getElementById('order-preview'),
       orderTitle: document.getElementById('order-form-title'),
       orderCancel: document.getElementById('order-cancel-edit'),
@@ -543,6 +548,7 @@
       els.orderCancel.classList.remove('hidden');
       els.orderNumber.value = order.orderNumber;
       els.orderLocation.value = order.location || '';
+      els.orderQuantity.value = 1;
       setType(order.type);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -874,7 +880,7 @@
       saveState();
       resetDayForm();
       renderAll();
-      selectDay(day.id, true);
+      selectDay(day.id, false);
     });
 
     els.orderForm.addEventListener('submit', event => {
@@ -894,17 +900,29 @@
         showToast('Wpisz numer zlecenia i miejscowość.');
         return;
       }
-      const order = { id: state.editOrderId || crypto.randomUUID(), orderNumber, location, type: state.currentType, amount: RATE[state.currentType] };
+      const quantity = state.editOrderId
+        ? 1
+        : Math.max(1, Math.min(99, Math.floor(Number(els.orderQuantity.value) || 1)));
+      const createOrder = () => ({
+        id: crypto.randomUUID(),
+        orderNumber,
+        location,
+        type: state.currentType,
+        amount: RATE[state.currentType]
+      });
+      const editedOrder = state.editOrderId ? { ...createOrder(), id: state.editOrderId } : null;
       state.days = state.days.map(item => {
         if (item.id !== day.id) return item;
-        const orders = state.editOrderId ? item.orders.map(existing => existing.id === state.editOrderId ? order : existing) : [...item.orders, order];
+        const orders = state.editOrderId
+          ? item.orders.map(existing => existing.id === state.editOrderId ? editedOrder : existing)
+          : [...item.orders, ...Array.from({ length: quantity }, createOrder)];
         return { ...item, orders };
       });
       saveState();
-      showToast(state.editOrderId ? 'Zapisano zlecenie.' : 'Dodano zlecenie.');
+      showToast(state.editOrderId ? 'Zapisano zlecenie.' : quantity === 1 ? 'Dodano zlecenie.' : `Dodano ${quantity} zleceń.`);
       resetOrderForm();
       renderAll();
-      selectDay(day.id, true);
+      selectDay(day.id, false);
     });
 
     els.list.addEventListener('click', event => {
@@ -968,5 +986,6 @@
     resetDayForm();
     resetOrderForm();
   </script>
+  <!-- order-improvements-v1 -->
 </body>
 </html>
