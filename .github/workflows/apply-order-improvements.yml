@@ -1,0 +1,26 @@
+name: Zastosuj poprawki zleceń
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zastosuj poprawki
+        run: python scripts/apply_order_improvements.py
+      - name: Zapisz zmiany
+        run: |
+          if git diff --quiet; then
+            echo "Brak nowych zmian."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add index.html
+            git commit -m "Dodaj mnożnik zleceń i popraw przewijanie"
+            git push
+          fi
